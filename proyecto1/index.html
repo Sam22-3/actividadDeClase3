@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Inventario - Canasta Familiar</title>
+    <!-- Bootstrap CSS para estilos responsivos y profesionales -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome para iconos -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Nuestros estilos personalizados -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- =============================================
+         PANTALLA DE LOGIN (Sistema de Autenticación)
+         ============================================= -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-warehouse"></i>
+                <h1>Gestión de Inventario</h1>
+                <p class="text-muted">Canasta Familiar</p>
+            </div>
+
+            <form id="loginForm" class="login-form">
+                <div class="mb-3">
+                    <label for="loginUsername" class="form-label">Usuario:</label>
+                    <input type="text" id="loginUsername" class="form-control" placeholder="Nombre de usuario o 'admin'" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="loginPassword" class="form-label">Contraseña:</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Contraseña (solo para admin)">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <small class="text-muted">
+                    <div style="font-size: 0.85rem;">
+                        <p><strong>👨‍💼 Administrador:</strong></p>
+                        <ul style="margin-bottom: 10px;">
+                            <li>Usuario: <code>admin</code></li>
+                            <li>Contraseña: <code>admin123</code></li>
+                        </ul>
+                        <p><strong>👨‍💻 Empleado:</strong></p>
+                        <ul>
+                            <li>Ingresa tu nombre (sin contraseña)</li>
+                        </ul>
+                    </div>
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================================
+         PANTALLA PRINCIPAL (Área de trabajo)
+         ============================================= -->
+    <div id="mainScreen" class="main-container" style="display: none;">
+        <!-- Barra de navegación superior -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+            <div class="container-fluid">
+                <span class="navbar-brand">
+                    <i class="fas fa-warehouse"></i> Gestión de Inventario
+                </span>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-light text-dark me-3">
+                        <span id="userRoleDisplay"></span> - <span id="userNameDisplay"></span>
+                    </span>
+                    <button id="logoutBtn" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Contenedor principal con pestañas -->
+        <div class="main-content">
+            <div class="container-fluid py-4">
+                <!-- Navegación por pestañas -->
+                <ul class="nav nav-tabs mb-4" id="mainTabs" role="tablist">
+                    <!-- Tab de Inventario (Disponible para ambos roles) -->
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="inventoryTab" data-bs-toggle="tab" 
+                                data-bs-target="#inventoryPanel" type="button">
+                            <i class="fas fa-boxes"></i> Inventario
+                        </button>
+                    </li>
+
+                    <!-- Tab de Movimientos (Entrada/Salida de productos - Solo Empleado) -->
+                    <li class="nav-item" id="movementsTabContainer" role="presentation">
+                        <button class="nav-link" id="movementsTab" data-bs-toggle="tab" 
+                                data-bs-target="#movementsPanel" type="button">
+                            <i class="fas fa-exchange-alt"></i> Movimientos
+                        </button>
+                    </li>
+
+                    <!-- Tab de Gestión de Productos (Solo Administrador) -->
+                    <li class="nav-item" id="productsTabContainer" role="presentation">
+                        <button class="nav-link" id="productsTab" data-bs-toggle="tab" 
+                                data-bs-target="#productsPanel" type="button">
+                            <i class="fas fa-plus-circle"></i> Gestionar Productos
+                        </button>
+                    </li>
+
+                    <!-- Tab de Historial (Solo Administrador) -->
+                    <li class="nav-item" id="historyTabContainer" role="presentation">
+                        <button class="nav-link" id="historyTab" data-bs-toggle="tab" 
+                                data-bs-target="#historyPanel" type="button">
+                            <i class="fas fa-history"></i> Historial
+                        </button>
+                    </li>
+
+                    <!-- Tab de Estadísticas (Solo Administrador) -->
+                    <li class="nav-item" id="statsTabContainer" role="presentation">
+                        <button class="nav-link" id="statsTab" data-bs-toggle="tab" 
+                                data-bs-target="#statsPanel" type="button">
+                            <i class="fas fa-chart-bar"></i> Estadísticas
+                        </button>
+                    </li>
+
+                    <!-- Tab de Gestión de Empleados (Solo Administrador) -->
+                    <li class="nav-item" id="employeesTabContainer" role="presentation">
+                        <button class="nav-link" id="employeesTab" data-bs-toggle="tab" 
+                                data-bs-target="#employeesPanel" type="button">
+                            <i class="fas fa-users"></i> Empleados
+                        </button>
+                    </li>
+
+                    <!-- Tab de Gestión de Categorías (Solo Administrador) -->
+                    <li class="nav-item" id="categoriesTabContainer" role="presentation">
+                        <button class="nav-link" id="categoriesTab" data-bs-toggle="tab" 
+                                data-bs-target="#categoriesPanel" type="button">
+                            <i class="fas fa-tags"></i> Categorías
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Contenido de las pestañas -->
+                <div class="tab-content" id="mainTabContent">
+                    <!-- ================== PANEL DE INVENTARIO ================== -->
+                    <div class="tab-pane fade show active" id="inventoryPanel">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h3><i class="fas fa-boxes"></i> Inventario Disponible</h3>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" id="searchInput" class="form-control" 
+                                       placeholder="Buscar producto...">
+                            </div>
+                        </div>
+
+                        <!-- Tabla de inventario -->
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-primary">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Producto</th>
+                                        <th>Categoría</th>
+                                        <th>Cantidad</th>
+                                        <th>Unidad</th>
+                                        <th>Stock Mínimo</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryTableBody">
+                                    <!-- Se llena dinámicamente con JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Resumen de estado del inventario -->
+                        <div class="row mt-4" id="inventorySummary">
+                            <!-- Se llena dinámicamente con JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- ================== PANEL DE MOVIMIENTOS (Empleado) ================== -->
+                    <div class="tab-pane fade" id="movementsPanel">
+                        <div class="row">
+                            <!-- Sección de Entrada de Productos (Compra) -->
+                            <div class="col-md-6">
+                                <div class="card mb-4">
+                                    <div class="card-header bg-success text-white">
+                                        <h5 class="mb-0"><i class="fas fa-arrow-down"></i> Entrada de Productos (Compra)</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="entryForm">
+                                            <div class="mb-3">
+                                                <label for="entryProduct" class="form-label">Producto:</label>
+                                                <select id="entryProduct" class="form-select" required>
+                                                    <option value="">-- Selecciona un producto --</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label for="entryQuantity" class="form-label">Cantidad:</label>
+                                                <input type="number" id="entryQuantity" class="form-control" 
+                                                       min="1" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label for="entryNotes" class="form-label">Notas:</label>
+                                                <textarea id="entryNotes" class="form-control" rows="2"></textarea>
+                                            </div>
+
+                                            <button type="submit" class="btn btn-success w-100">
+                                                <i class="fas fa-plus"></i> Registrar Entrada
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sección de Salida de Productos (Venta/Pérdida) -->
+                            <div class="col-md-6">
+                                <div class="card mb-4">
+                                    <div class="card-header bg-danger text-white">
+                                        <h5 class="mb-0"><i class="fas fa-arrow-up"></i> Salida de Productos (Venta/Pérdida)</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <form id="exitForm">
+                                            <div class="mb-3">
+                                                <label for="exitProduct" class="form-label">Producto:</label>
+                                                <select id="exitProduct" class="form-select" required>
+                                                    <option value="">-- Selecciona un producto --</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label for="exitQuantity" class="form-label">Cantidad:</label>
+                                                <input type="number" id="exitQuantity" class="form-control" 
+                                                       min="1" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label for="exitType" class="form-label">Tipo de Salida:</label>
+                                                <select id="exitType" class="form-select" required>
+                                                    <option value="venta">Venta</option>
+                                                    <option value="pérdida">Pérdida/Daño</option>
+                                                    <option value="devolución">Devolución</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label for="exitNotes" class="form-label">Notas:</label>
+                                                <textarea id="exitNotes" class="form-control" rows="2"></textarea>
+                                            </div>
+
+                                            <button type="submit" class="btn btn-danger w-100">
+                                                <i class="fas fa-minus"></i> Registrar Salida
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================== PANEL DE GESTIÓN DE PRODUCTOS (Admin) ================== -->
+                    <div class="tab-pane fade" id="productsPanel">
+                        <!-- Formulario para crear/editar productos -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0" id="formTitle"><i class="fas fa-plus-circle"></i> Crear Nuevo Producto</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="productForm">
+                                    <input type="hidden" id="productId">
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productName" class="form-label">Nombre del Producto:</label>
+                                            <input type="text" id="productName" class="form-control" required>
+                                        </div>
+
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productCategory" class="form-label">Categoría:</label>
+                                            <select id="productCategory" class="form-select" required>
+                                                <option value="">-- Selecciona una categoría --</option>
+                                                <option value="lácteos">Lácteos</option>
+                                                <option value="proteínas">Proteínas</option>
+                                                <option value="harinas">Harinas</option>
+                                                <option value="verduras">Verduras</option>
+                                                <option value="frutas">Frutas</option>
+                                                <option value="bebidas">Bebidas</option>
+                                                <option value="granos">Granos y Legumbres</option>
+                                                <option value="condimentos">Condimentos</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-3 mb-3">
+                                            <label for="productQuantity" class="form-label">Cantidad Inicial:</label>
+                                            <input type="number" id="productQuantity" class="form-control" min="0" required>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <label for="productUnit" class="form-label">Unidad de Medida:</label>
+                                            <select id="productUnit" class="form-select" required>
+                                                <option value="kg">Kilogramos (kg)</option>
+                                                <option value="gramos">Gramos (g)</option>
+                                                <option value="litros">Litros (L)</option>
+                                                <option value="ml">Mililitros (ml)</option>
+                                                <option value="unidades">Unidades</option>
+                                                <option value="paquetes">Paquetes</option>
+                                                <option value="docenas">Docenas</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <label for="productMinStock" class="form-label">Stock Mínimo:</label>
+                                            <input type="number" id="productMinStock" class="form-control" min="0" required>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <label for="productPrice" class="form-label">Precio Unitario:</label>
+                                            <input type="number" id="productPrice" class="form-control" min="0" step="0.01" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="productDescription" class="form-label">Descripción:</label>
+                                        <textarea id="productDescription" class="form-control" rows="2"></textarea>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> <span id="submitBtnText">Crear Producto</span>
+                                        </button>
+                                        <button type="reset" id="resetBtn" class="btn btn-secondary" style="display: none;">
+                                            <i class="fas fa-times"></i> Cancelar Edición
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Tabla de productos -->
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-list"></i> Productos Registrados</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Categoría</th>
+                                                <th>Cantidad</th>
+                                                <th>Unidad</th>
+                                                <th>Stock Mín.</th>
+                                                <th>Precio</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="productsTableBody">
+                                            <!-- Se llena dinámicamente con JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================== PANEL DE HISTORIAL (Admin) ================== -->
+                    <div class="tab-pane fade" id="historyPanel">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="historyFilter" class="form-label">Filtrar por tipo:</label>
+                                <select id="historyFilter" class="form-select">
+                                    <option value="">Todos los movimientos</option>
+                                    <option value="entrada">Entradas</option>
+                                    <option value="salida">Salidas</option>
+                                    <option value="creación">Creación de Productos</option>
+                                    <option value="edición">Ediciones</option>
+                                    <option value="eliminación">Eliminaciones</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button id="exportHistoryBtn" class="btn btn-info mt-4">
+                                    <i class="fas fa-download"></i> Exportar como CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover table-sm">
+                                <thead class="table-primary">
+                                    <tr>
+                                        <th>Fecha y Hora</th>
+                                        <th>Tipo</th>
+                                        <th>Producto</th>
+                                        <th>Cantidad</th>
+                                        <th>Usuario</th>
+                                        <th>Detalles</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    <!-- Se llena dinámicamente con JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ================== PANEL DE ESTADÍSTICAS (Admin) ================== -->
+                    <div class="tab-pane fade" id="statsPanel">
+                        <!-- Tarjetas de resumen -->
+                        <div class="row mb-4">
+                            <div class="col-md-3 mb-3">
+                                <div class="card stats-card bg-danger text-white">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Stock Bajo</h6>
+                                        <h2 id="lowStockCount">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <div class="card stats-card bg-warning text-white">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Total de Productos</h6>
+                                        <h2 id="totalProductsCount">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <div class="card stats-card bg-info text-white">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Total de Movimientos</h6>
+                                        <h2 id="totalMovementsCount">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <div class="card stats-card bg-success text-white">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Valor Total Inventario</h6>
+                                        <h2 id="totalInventoryValue">$0</h2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Productos con bajo stock -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-danger text-white">
+                                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Productos con Stock Bajo</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Producto</th>
+                                                <th>Stock Actual</th>
+                                                <th>Stock Mínimo</th>
+                                                <th>Diferencia</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="lowStockTableBody">
+                                            <!-- Se llena dinámicamente -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top 5 Movimientos -->
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Top 5 Productos Más Movidos</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="topMovementsContainer">
+                                    <!-- Se llena dinámicamente -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================== PANEL DE GESTIÓN DE EMPLEADOS (Admin) ================== -->
+                    <div class="tab-pane fade" id="employeesPanel">
+                        <!-- Formulario para crear empleados -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0" id="employeeFormTitle"><i class="fas fa-user-plus"></i> Crear Nuevo Empleado</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="employeeForm">
+                                    <input type="hidden" id="employeeId">
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="employeeName" class="form-label">Nombre del Empleado:</label>
+                                            <input type="text" id="employeeName" class="form-control" required>
+                                        </div>
+
+                                        <div class="col-md-6 mb-3">
+                                            <label for="employeeUsername" class="form-label">Nombre de Usuario:</label>
+                                            <input type="text" id="employeeUsername" class="form-control" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="employeeStatus" class="form-label">Estado de Acceso:</label>
+                                        <select id="employeeStatus" class="form-select" required>
+                                            <option value="activo">Activo</option>
+                                            <option value="inactivo">Inactivo</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="employeeNotes" class="form-label">Notas:</label>
+                                        <textarea id="employeeNotes" class="form-control" rows="2"></textarea>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> <span id="employeeSubmitBtnText">Crear Empleado</span>
+                                        </button>
+                                        <button type="reset" id="employeeResetBtn" class="btn btn-secondary" style="display: none;">
+                                            <i class="fas fa-times"></i> Cancelar Edición
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Tabla de empleados -->
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-list"></i> Empleados Registrados</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Usuario</th>
+                                                <th>Estado</th>
+                                                <th>Fecha Registro</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="employeesTableBody">
+                                            <!-- Se llena dinámicamente con JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================== PANEL DE GESTIÓN DE CATEGORÍAS (Admin) ================== -->
+                    <div class="tab-pane fade" id="categoriesPanel">
+                        <!-- Formulario para crear categorías -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0" id="categoryFormTitle"><i class="fas fa-tag"></i> Crear Nueva Categoría</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="categoryForm">
+                                    <input type="hidden" id="categoryId">
+                                    
+                                    <div class="mb-3">
+                                        <label for="categoryName" class="form-label">Nombre de la Categoría:</label>
+                                        <input type="text" id="categoryName" class="form-control" placeholder="Ej: Lácteos, Frutas, etc." required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="categoryDescription" class="form-label">Descripción:</label>
+                                        <textarea id="categoryDescription" class="form-control" rows="2" placeholder="Describe qué productos incluye esta categoría"></textarea>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="categoryColor" class="form-label">Color de Identificación:</label>
+                                        <input type="color" id="categoryColor" class="form-control form-control-color" value="#007bff">
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> <span id="categorySubmitBtnText">Crear Categoría</span>
+                                        </button>
+                                        <button type="reset" id="categoryResetBtn" class="btn btn-secondary" style="display: none;">
+                                            <i class="fas fa-times"></i> Cancelar Edición
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Tabla de categorías -->
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-list"></i> Categorías Registradas</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Color</th>
+                                                <th>Descripción</th>
+                                                <th>Productos</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="categoriesTableBody">
+                                            <!-- Se llena dinámicamente con JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+    <div class="modal fade" id="alertModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="alertTitle">Confirmación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="alertMessage">
+                    <!-- Contenido dinámico -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="alertConfirm">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts de Bootstrap y nuestro JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
